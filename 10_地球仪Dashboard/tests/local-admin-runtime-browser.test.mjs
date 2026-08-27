@@ -10,7 +10,7 @@ import { startPalisTestServer } from './helpers/palis-test-server.mjs';
 
 const shellCaptureDirectory = resolve(process.cwd(), 'tmp', 'ui-check', 'win95-shell');
 
-test('local administrator opens the workspace without loading cloud authentication', { timeout: 120_000 }, async () => {
+test('local administrator opens the workspace after the authored boot without contacting cloud authentication', { timeout: 120_000 }, async () => {
   process.env.VITE_PALIS_LOCAL_ADMIN = '1';
   const server = await startPalisTestServer();
   const browser = await puppeteer.launch({
@@ -23,6 +23,16 @@ test('local administrator opens the workspace without loading cloud authenticati
 
   try {
     await page.goto(server.url, { waitUntil: 'domcontentloaded' });
+    assert.deepEqual(await page.evaluate(() => ({
+      phase: document.querySelector('#access-gate')?.dataset.phase,
+      gateHidden: document.querySelector('#access-gate')?.hidden,
+      accessMode: document.body.dataset.accessMode || null,
+    })), {
+      phase: 'boot',
+      gateHidden: false,
+      accessMode: null,
+    });
+    await page.keyboard.press('Enter');
     await page.waitForFunction(
       () => document.body.dataset.accessMode === 'local-admin',
       { timeout: 20_000 },
@@ -44,9 +54,8 @@ test('local administrator opens the workspace without loading cloud authenticati
       workspaceHidden: false,
       operator: '本地管理员',
     });
-    assert.equal(requests.some((url) => url.includes('/src/auth.js')), false);
     assert.equal(requests.some((url) => url.includes('/src/archive-workflow/client.js')), false);
-    assert.equal(requests.some((url) => url.includes('@supabase')), false);
+    assert.equal(requests.some((url) => /\.supabase\.co\/auth\//i.test(url)), false);
 
     await page.click('#clerk-workspace-entry');
     await page.waitForSelector('body.clerk-desktop-open #clerk-desktop.is-open:not([hidden])');

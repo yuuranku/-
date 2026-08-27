@@ -1,0 +1,67 @@
+.palis-crt-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.access-gate.has-access-crt-frame > .access-crt { display: none; }
+
+/*
+ * CRT optics are applied directly to the rendered pixels of each composition.
+ * Scanlines and phosphor texture live inside the SVG filter, so transparent
+ * space around a graphic never exposes its rectangular element bounds.
+ */
+html.has-palis-crt :is(
+  .access-boot,
+  .capsule-copy,
+  .intro-figma-013,
+  .archive-core-seal,
+  .polar-figma-014,
+  .clerk-loader-kinetic
+) {
+  isolation: isolate;
+}
+
+/* Access boot: curve the framed composition only; the surrounding UI stays crisp. */
+html.has-palis-crt-optics .access-gate.has-access-crt-frame .access-boot:not(.is-access-handoff-frame) {
+  filter: grayscale(1) url('#palis-crt-access') contrast(1.04) blur(.3px);
+}
+
+/* Public compositions: channel separation without any curve. */
+html.has-palis-crt-optics :is(
+  .capsule-copy,
+  .intro-figma-013,
+  .archive-core-seal,
+  .polar-figma-014
+) {
+  filter: grayscale(1) url('#palis-crt-flat') contrast(1.045) blur(.18px);
+}
+
+/* The administrator handoff graphic gets a restrained curve, not the desktop. */
+html.has-palis-crt-optics .clerk-workspace-loader:not([hidden]) .clerk-loader-kinetic {
+  filter: grayscale(1) url('#palis-crt-workspace-loader') contrast(1.045) blur(.24px);
+}
+
+.access-gate.has-access-crt-frame .access-boot-terminal:not(.has-authored-crt) :is(
+  .access-command-heading,
+  .access-step-meter,
+  .access-command-line,
+  .access-command-active,
+  #access-boot-log
+) {
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  .access-gate.has-access-crt-frame .access-boot-terminal:not(.has-authored-crt) :is(
+    .access-command-heading,
+    .access-step-meter,
+    .access-command-line,
+    .access-command-active,
+    #access-boot-log
+  ) {
+    font-size: 8px;
+  }
+}

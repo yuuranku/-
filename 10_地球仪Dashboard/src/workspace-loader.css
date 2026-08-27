@@ -23,7 +23,7 @@
 .clerk-loader-kinetic__brand { position: absolute; top: 25%; left: 8%; display: grid; grid-template-columns: clamp(44px, 4vw, 72px) auto; align-items: center; gap: clamp(12px, 1.2vw, 22px); }
 .clerk-loader-kinetic__brand svg { display: block; width: clamp(44px, 4vw, 72px); height: clamp(44px, 4vw, 72px); color: #f3f0e7; }
 .clerk-loader-kinetic__brand > div { display: grid; justify-items: start; gap: 5px; }
-.clerk-loader-kinetic__brand strong { font: 700 clamp(36px, 4vw, 66px)/.9 var(--font-ui); letter-spacing: -.04em; }
+.clerk-loader-kinetic__brand strong { font: 700 clamp(30px, 3.35vw, 56px)/.9 var(--font-ui); letter-spacing: -.04em; }
 .clerk-loader-kinetic__brand span { padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: clamp(8px, .7vw, 11px); }
 
 .clerk-loader-kinetic__geometry { position: absolute; inset: 0; }

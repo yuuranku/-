@@ -2,7 +2,11 @@ import { createClient } from '@supabase/supabase-js';
 import { gsap } from 'gsap';
 import figmaMicrographic039Source from '../../Figma微图形SVG/039.svg?raw';
 import { initializeAccessVoid } from './access-void.js';
+import { initializeAccessCrtTerminal } from './access-crt-terminal.js';
+import { initializeAccessCrtSurface } from './crt-surfaces.js';
 import { emitUiSound } from './ui-sounds.js';
+import './access-crt-terminal.css';
+import './crt-surfaces.css';
 
 function mountFigmaMicrographic039() {
   const host = document.querySelector('#access-figma-039');
@@ -28,70 +32,70 @@ const BOOT_STEPS = [
   {
     state: 'SYSTEM SELF-TEST / PROCESSOR',
     frames: ['DETECTING PROCESSOR', 'VERIFYING PROTECTED MODE', 'TESTING INTERRUPT TABLE'],
-    text: 'CPU 80386DX COMPATIBILITY MODE / INTERRUPTS 00—FF',
+    text: 'SYSTEM BUS / INTERRUPT TABLE 00—FF',
     result: 'PASS',
     delay: 480,
   },
   {
     state: 'SYSTEM SELF-TEST / MEMORY',
     frames: ['COUNTING BASE MEMORY 016K', 'COUNTING BASE MEMORY 256K', 'COUNTING BASE MEMORY 640K'],
-    text: 'BASE MEMORY 640K / EXTENDED MEMORY MAP 0A00—FFFF',
+    text: 'MEMORY MAP / ARCHIVE BUFFER 640K',
     result: 'PASS',
     delay: 620,
   },
   {
     state: 'CHECKING SYSTEM TIMER',
     frames: ['READING RTC REGISTER', 'COMPARING UTC DATUM'],
-    text: 'REAL-TIME CLOCK / POLAR RECORDS UTC DATUM',
+    text: 'POLAR RECORDS / UTC DATUM',
     result: 'SYNC',
     delay: 360,
   },
   {
     state: 'CALIBRATING SYSTEM BUS',
     frames: ['CHECKING DMA CHANNEL 00', 'CHECKING DMA CHANNEL 01', 'MEASURING BUS LATENCY'],
-    text: 'SYSTEM BUS CONTROLLER / DMA CHANNELS 00-01',
+    text: 'DMA CHANNELS / SYSTEM BUS 00—01',
     result: 'PASS',
     delay: 470,
   },
   {
     state: 'TESTING DISPLAY ADAPTER',
     frames: ['PROBING VIDEO MEMORY', 'LOADING MONOCHROME FONT TABLE'],
-    text: 'PALIS MONOCHROME DISPLAY ADAPTER / VIDEO RAM 256K',
+    text: 'MONOCHROME FONT TABLE / VIDEO RAM 256K',
     result: 'PASS',
     delay: 390,
   },
   {
     state: 'TESTING INPUT CONTROLLER',
     frames: ['RESETTING KEYBOARD CONTROLLER', 'CHECKING INPUT BUFFER'],
-    text: 'KEYBOARD CONTROLLER / OPERATOR INPUT BUFFER',
+    text: 'OPERATOR INPUT BUFFER / KEYBOARD CONTROL',
     result: 'PASS',
     delay: 320,
   },
   {
     state: 'SCANNING STORAGE BUS',
     frames: ['PROBING DEVICE 00', 'PROBING DEVICE 01', 'READING VOLUME TABLE'],
-    text: 'ARCHIVE STORAGE BUS / FIXED DISK 00 / REMOVABLE 01',
+    text: 'ARCHIVE STORAGE / FIXED 00 / REMOVABLE 01',
     result: '2 DEV',
     delay: 520,
   },
   {
     state: 'VERIFYING SYSTEM VOLUME',
     frames: ['READING SECTOR 0000', 'READING SECTOR 0184', 'READING SECTOR 09A0', 'COMPARING BOOT CRC'],
-    text: 'C:\\PALIS\\SYSTEM / 4096 SECTORS / BOOT CRC 6A09',
+    text: '/PALIS/SYSTEM / BOOT CRC 6A09',
     result: 'CLEAN',
     delay: 760,
   },
   {
     state: 'CHECKING FILE SYSTEM',
     frames: ['MOUNTING SYSTEM VOLUME', 'VERIFYING INDEX ALLOCATION', 'CHECKING RECOVERY JOURNAL'],
-    text: 'PALISFS / INDEX ALLOCATION / RECOVERY JOURNAL',
+    text: 'PALISFS / INDEX / RECOVERY JOURNAL',
     result: 'CLEAN',
     delay: 540,
   },
   {
     state: 'LOADING ARCHIVE CATALOG',
     frames: ['READING DOSSIER MAP', 'CHECKING VERSION LEDGER', 'INDEXING UNRESOLVED RECORDS'],
-    text: 'PALIS ARCHIVE CATALOG / DOSSIER INDEX 09A',
+    text: 'PUBLIC DOSSIER MAP / INDEX 09A',
     result: 'READY',
     delay: 520,
   },
@@ -105,56 +109,57 @@ const BOOT_STEPS = [
   {
     state: 'OPENING SECURITY COPROCESSOR',
     frames: ['READING DEVICE CERTIFICATE', 'VERIFYING KEY STORE', 'LOCKING PRIVATE REGISTER'],
-    text: 'SECURITY COPROCESSOR / HARDWARE KEY STORE',
+    text: 'SECURITY KEY STORE / PRIVATE REGISTER',
     result: 'SEALED',
     delay: 610,
   },
   {
     state: 'SEEDING SESSION ENTROPY',
     frames: ['SAMPLING TIMER JITTER', 'MIXING DEVICE NOISE', 'SEALING SESSION SEED'],
-    text: 'SESSION ENTROPY POOL / 256-BIT SEED',
+    text: 'SESSION ENTROPY / 256-BIT SEED',
     result: 'READY',
     delay: 440,
   },
   {
     state: 'INITIALIZING NETWORK ADAPTER',
     frames: ['RESETTING NETWORK ADAPTER', 'ACQUIRING POLAR RELAY', 'VERIFYING ROUTE TABLE'],
-    text: 'POLAR RELAY ADAPTER / ROUTE TABLE 09A',
+    text: 'POLAR RELAY / ROUTE TABLE 09A',
     result: 'LINK',
     delay: 630,
   },
   {
     state: 'CONTACTING ARCHIVE NODE',
     frames: ['CALLING RELAY NORTH-04', 'NEGOTIATING CHANNEL 09A', 'VERIFYING REMOTE CERTIFICATE'],
-    text: 'CHANNEL 09A / WHITE ABYSS ARCHIVE',
+    text: 'WHITE ABYSS ARCHIVE / CHANNEL 09A',
     result: 'ONLINE',
+    tone: 'anomaly',
     delay: 720,
   },
   {
     state: 'SYNCHRONIZING REMOTE LEDGER',
     frames: ['READING PUBLIC NOTICES', 'CHECKING COMMISSION REGISTER', 'MERGING REVISION QUEUE'],
-    text: 'REMOTE LEDGER / ARCHIVE SYNCHRONIZATION',
+    text: 'SOURCE CITATIONS / REVISION LEDGER',
     result: 'SYNC',
     delay: 570,
   },
   {
     state: 'PREPARING WORKSPACE SHELL',
     frames: ['LOADING DESKTOP ICONS', 'RESTORING CLERK DESK', 'CHECKING MESSAGE QUEUE'],
-    text: 'PALIS WORKSPACE / OPERATOR SHELL',
+    text: 'OBSERVER WORKSPACE / ARCHIVE SEARCH',
     result: 'READY',
     delay: 480,
   },
   {
     state: 'LOADING AUTH SERVICES',
     frames: ['MOUNTING OPERATOR DIRECTORY', 'READING SESSION CACHE', 'APPLYING ACCESS POLICY'],
-    text: 'OPERATOR DIRECTORY / SESSION CACHE / ACCESS POLICY',
+    text: 'DISCLOSURE POLICY / PUBLIC ACCESS',
     result: 'READY',
     delay: 560,
   },
   {
     state: 'STARTING ACCESS CONTROL',
     frames: ['LOADING SECURITY.EXE', 'BINDING CHANNEL 09A', 'WAITING FOR OPERATOR'],
-    text: 'PALIS SECURITY.EXE / REV 6.4.09A',
+    text: 'SECURITY.EXE / OPERATOR CONTROL',
     result: 'READY',
     delay: 520,
   },
@@ -381,6 +386,8 @@ export function initializeAccessGate({
   const experience = document.querySelector('#experience');
   const archiveDesktop = document.querySelector('#archive-desktop');
   const boot = document.querySelector('#access-boot');
+  const bootTerminal = boot?.querySelector('.access-boot-terminal');
+  const bootCrtCanvas = document.querySelector('#access-boot-crt');
   const bootLog = document.querySelector('#access-boot-log');
   const bootState = document.querySelector('#access-boot-state');
   const bootFooterState = document.querySelector('#access-boot-footer-state');
@@ -406,6 +413,8 @@ export function initializeAccessGate({
   const signOutButton = document.querySelector('#auth-sign-out');
 
   if (!gate || !experience || !form) return null;
+
+  const accessCrtSurface = initializeAccessCrtSurface({ gate });
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
   const supabaseKey = (
@@ -433,6 +442,32 @@ export function initializeAccessGate({
   let previewMode = false;
   let activeProfile = null;
   let bootIntroTimeline = null;
+  let committedBootSteps = 0;
+  let crtUnavailable = false;
+  let bootVisualsReleased = false;
+  const crtTerminal = bootTerminal && bootCrtCanvas
+    ? initializeAccessCrtTerminal({
+      host: bootTerminal,
+      canvas: bootCrtCanvas,
+      steps: BOOT_STEPS,
+      reducedMotion,
+      curve: !accessCrtSurface?.active,
+      effects: !accessCrtSurface?.active,
+      onStep: (index) => commitBootStep(index, { animate: false }),
+      onUnavailable: () => {
+        crtUnavailable = true;
+        bootTerminal.classList.remove('has-authored-crt');
+      },
+    })
+    : null;
+  bootTerminal?.classList.toggle('has-authored-crt', Boolean(crtTerminal));
+
+  function releaseBootVisuals() {
+    if (bootVisualsReleased) return;
+    bootVisualsReleased = true;
+    crtTerminal?.dispose();
+    accessCrtSurface?.dispose();
+  }
 
   function playBootLayoutIntro() {
     if (reducedMotion) return Promise.resolve();
@@ -616,6 +651,7 @@ export function initializeAccessGate({
     gate.hidden = false;
     gate.dataset.phase = 'login';
     boot.hidden = true;
+    releaseBootVisuals();
     granted.hidden = true;
     login.hidden = false;
     void emitUiSound('window', { minInterval: 280 });
@@ -654,6 +690,7 @@ export function initializeAccessGate({
       reveal: () => setExperienceLocked(false),
     });
     gate.hidden = true;
+    releaseBootVisuals();
     gsap.set(gate, { clearProps: 'opacity' });
     onTransitionComplete?.();
     experience.focus?.({ preventScroll: true });
@@ -790,6 +827,7 @@ export function initializeAccessGate({
     if (event.type === 'keydown' && ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
     fastBoot = true;
     bootIntroTimeline?.timeScale(4);
+    crtTerminal?.accelerate();
   }
 
   async function waitForBoot(duration) {
@@ -806,26 +844,24 @@ export function initializeAccessGate({
     if (fastBoot) await wait(16);
   }
 
-  async function runBoot() {
-    if (bootStarted) return;
-    bootStarted = true;
-    gate.addEventListener('pointerdown', accelerateBoot, { passive: true });
-    window.addEventListener('keydown', accelerateBoot);
-    await playBootLayoutIntro();
-    for (let index = 0; index < BOOT_STEPS.length; index += 1) {
-      const step = BOOT_STEPS[index];
-      const frames = step.frames?.length ? step.frames : [step.state];
-      for (const frame of frames) {
-        bootState.textContent = frame;
-        const postStatus = `POST ${String(index + 1).padStart(2, '0')} / ${step.state}`;
-        footerStatus.textContent = postStatus;
-        if (bootFooterState) bootFooterState.textContent = postStatus;
-        await waitForBoot(step.delay / frames.length);
-      }
+  function commitBootStep(index, { animate = !reducedMotion } = {}) {
+    while (committedBootSteps <= index && committedBootSteps < BOOT_STEPS.length) {
+      const stepIndex = committedBootSteps;
+      const step = BOOT_STEPS[stepIndex];
+      const postStatus = `POST ${String(stepIndex + 1).padStart(2, '0')} / ${step.state}`;
+      bootState.textContent = step.state;
+      footerStatus.textContent = postStatus;
+      if (bootFooterState) bootFooterState.textContent = postStatus;
+
       const row = document.createElement('li');
-      row.innerHTML = `<b>${step.text}</b><span>[ ${step.result} ]</span>`;
+      const copy = document.createElement('b');
+      const result = document.createElement('span');
+      copy.textContent = step.text;
+      result.textContent = `[ ${step.result} ]`;
+      row.append(copy, result);
       bootLog.appendChild(row);
-      if (!reducedMotion) {
+
+      if (animate) {
         gsap.fromTo(row, {
           autoAlpha: 0,
           x: -12,
@@ -836,7 +872,7 @@ export function initializeAccessGate({
           ease: 'steps(3)',
           overwrite: 'auto',
         });
-        gsap.fromTo(row.lastElementChild, {
+        gsap.fromTo(result, {
           autoAlpha: 0,
         }, {
           autoAlpha: 1,
@@ -846,10 +882,45 @@ export function initializeAccessGate({
           overwrite: 'auto',
         });
       }
-      while (bootLog.scrollHeight > bootLog.clientHeight + 1 && bootLog.children.length > 1) {
-        bootLog.firstElementChild.remove();
+
+      if (!crtTerminal || crtUnavailable) {
+        while (bootLog.scrollHeight > bootLog.clientHeight + 1 && bootLog.children.length > 1) {
+          bootLog.firstElementChild.remove();
+        }
       }
-      if (stepCount) stepCount.textContent = `${String(index + 1).padStart(2, '0')} / ${BOOT_STEPS.length}`;
+      if (stepCount) {
+        stepCount.textContent = `${String(stepIndex + 1).padStart(2, '0')} / ${BOOT_STEPS.length}`;
+      }
+      committedBootSteps += 1;
+    }
+  }
+
+  async function runDomBoot(startIndex = 0) {
+    for (let index = startIndex; index < BOOT_STEPS.length; index += 1) {
+      const step = BOOT_STEPS[index];
+      const frames = step.frames?.length ? step.frames : [step.state];
+      for (const frame of frames) {
+        bootState.textContent = frame;
+        const postStatus = `POST ${String(index + 1).padStart(2, '0')} / ${step.state}`;
+        footerStatus.textContent = postStatus;
+        if (bootFooterState) bootFooterState.textContent = postStatus;
+        await waitForBoot(step.delay / frames.length);
+      }
+      commitBootStep(index);
+    }
+  }
+
+  async function runBoot() {
+    if (bootStarted) return;
+    bootStarted = true;
+    gate.addEventListener('pointerdown', accelerateBoot, { passive: true });
+    window.addEventListener('keydown', accelerateBoot);
+    await playBootLayoutIntro();
+    if (crtTerminal) {
+      const completed = await crtTerminal.play();
+      if (!completed) await runDomBoot(committedBootSteps);
+    } else {
+      await runDomBoot();
     }
 
     bootState.textContent = 'SYSTEM SELF-TEST COMPLETE / STARTING SECURITY.EXE';

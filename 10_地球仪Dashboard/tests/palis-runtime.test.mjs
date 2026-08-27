@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
@@ -30,4 +31,17 @@ test('loopback policy accepts only localhost and exact IPv4 or IPv6 loopback spe
   ]) {
     assert.equal(isLoopbackHostname(hostname), false, hostname);
   }
+});
+
+test('local administrator startup always waits for the authored access handoff', async () => {
+  const runtimeSource = await readFile(
+    new URL('../src/runtime/palis-runtime.js', import.meta.url),
+    'utf8',
+  );
+
+  assert.doesNotMatch(runtimeSource, /replay-transition|replayTransition/);
+  assert.match(
+    runtimeSource,
+    /if \(dev && explicit\) \{[\s\S]*initializeAccessGate\(\{[\s\S]*autoPreview:\s*true,[\s\S]*onTransitionComplete:\s*\(\)\s*=>\s*localRuntime\.activate\(\),?[\s\S]*return \{[\s\S]*\.\.\.localRuntime,[\s\S]*activate\(\) \{\},?[\s\S]*\};[\s\S]*\}/,
+  );
 });

@@ -1,0 +1,32 @@
+.access-boot-crt {
+  display: none;
+}
+
+.access-boot-terminal.has-authored-crt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080908;
+}
+
+.access-boot-terminal.has-authored-crt > :not(.access-boot-crt) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.access-boot-terminal.has-authored-crt .access-boot-crt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .access-boot-terminal.has-authored-crt .access-boot-crt {
+    filter: none;
+  }
+}

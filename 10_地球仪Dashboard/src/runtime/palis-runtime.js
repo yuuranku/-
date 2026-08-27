@@ -19,27 +19,15 @@ export async function initializePalisRuntime({
       '../archive-workflow/local/local-admin-runtime.js'
     );
     const localRuntime = await createLocalAdminRuntime();
-    const replayTransition = new URLSearchParams(window.location.search)
-      .has('replay-transition');
-
-    if (replayTransition) {
-      // Deliberately limited to the loopback-only local administrator runtime:
-      // this plays the full boot and mark hand-off without creating a session.
-      initializeAccessGate({
-        reducedMotion,
-        autoPreview: true,
-        // main.js normally activates the local runtime immediately.  For this
-        // explicit test route, hold it back until the access hand-off has
-        // fully finished, otherwise it hides the gate before boot can render.
-        onTransitionComplete: () => localRuntime.activate(),
-      });
-      return {
-        ...localRuntime,
-        activate() {},
-      };
-    }
-
-    return localRuntime;
+    initializeAccessGate({
+      reducedMotion,
+      autoPreview: true,
+      onTransitionComplete: () => localRuntime.activate(),
+    });
+    return {
+      ...localRuntime,
+      activate() {},
+    };
   }
 
   // The public entry point must never depend on a second round of dynamic
