@@ -4095,6 +4095,25 @@ export function initializeArchiveWorkspace({
     });
   };
 
+  const openCreatorProfile = () => createWindow({
+    key: 'creator-profile',
+    title: '关于柔光灯',
+    code: 'PROFILE',
+    className: 'creator-profile-window',
+    icon: '/assets/icons/archive-person.svg',
+    body: `
+      <article class="creator-profile">
+        <img src="/assets/workspace/soft-light-avatar.png" alt="柔光灯的头像" width="482" height="617">
+        <div class="creator-profile__copy">
+          <h2>柔光灯</h2>
+          <p class="creator-profile__role">世界框架构筑师</p>
+          <p>我喜欢搭建世界观，琢磨一个世界的规则怎样塑造历史，生活在里面的人又会怎么过日子。我也喜欢写代码做工具，从界面的样子到操作时的手感，都按自己的审美一点点打磨。</p>
+          <p>我想用代码做出能打破偏见的作品，让人愿意换个角度看那些习以为常的事。</p>
+        </div>
+      </article>
+    `,
+  });
+
   window.addEventListener('palis:workspace-command', (event) => {
     if (!ensureWorkspaceAccess()) return;
     const command = event.detail?.command;
@@ -4146,6 +4165,7 @@ export function initializeArchiveWorkspace({
     if (command === 'review' && canReview(context.role)) void openReviewPanel();
     if (command === 'users' && canReview(context.role)) void openUserManagementPanel();
     if (command === 'archives' && canReview(context.role)) void openArchiveManagementPanel();
+    if (command === 'creator-profile' && canReview(context.role)) openCreatorProfile();
   });
 
   const commitSession = ({ session = null, profile = null, role = null, preview = false } = {}) => {
