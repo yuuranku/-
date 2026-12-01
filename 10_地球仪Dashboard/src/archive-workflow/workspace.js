@@ -4107,8 +4107,8 @@ export function initializeArchiveWorkspace({
         <div class="creator-profile__copy">
           <h2>柔光灯</h2>
           <p class="creator-profile__role">世界框架构筑师</p>
-          <p>我喜欢搭建世界观，琢磨一个世界的规则怎样塑造历史，生活在里面的人又会怎么过日子。我也喜欢写代码做工具，从界面的样子到操作时的手感，都按自己的审美一点点打磨。</p>
-          <p>我想用代码做出能打破偏见的作品，让人愿意换个角度看那些习以为常的事。</p>
+          <p>我喜欢搭建世界观的框架，也喜欢做自己想用的工具。</p>
+          <p>我偏爱有个性、有创意的表达。我希望通过 coding，把自己的设计做成看得见、用得上的作品。</p>
         </div>
       </article>
     `,
