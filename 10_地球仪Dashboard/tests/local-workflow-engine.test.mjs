@@ -732,7 +732,7 @@ test('submitDraft freezes the exact command-time submitter and PALIS version sna
   });
   harness.resetMetrics();
 
-  const submitted = await harness.repository.submitDraft(saved.id, 'clerk-1');
+  const submitted = await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
 
   assert.equal(submitted.status, 'submitted');
   assert.deepEqual(
@@ -775,7 +775,7 @@ test('reviewSubmission accepts only approval or a non-empty change request', asy
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await saveEventDraft(harness);
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
   await harness.setPrincipal(LOCAL_PROFILES[0]);
 
   await assert.rejects(
@@ -814,7 +814,7 @@ test('saving a change request preserves contribution identity and increments rev
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await saveEventDraft(harness);
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
   await harness.setPrincipal(LOCAL_PROFILES[0]);
   const changed = await harness.repository.reviewSubmission(saved.id, {
     decision: 'changes_requested',
@@ -832,7 +832,7 @@ test('saving a change request preserves contribution identity and increments rev
   });
 
   assert.equal(revised.id, saved.id);
-  assert.equal(revised.revision, 2);
+  assert.equal(revised.revision, changed.revision + 1);
   assert.equal(revised.status, 'draft');
   assert.equal((await harness.inspectState()).contributions.length, 1);
 });
@@ -841,7 +841,7 @@ test('each command evaluates the principal role again', async () => {
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await saveEventDraft(harness);
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
   harness.resetMetrics();
 
   await assert.rejects(
@@ -895,7 +895,7 @@ test('clerks cannot review submissions or administer accounts', async () => {
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await saveEventDraft(harness);
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
 
   await assert.rejects(
     harness.repository.reviewSubmission(saved.id, {
@@ -923,7 +923,7 @@ test('review replies create owner notifications that only the recipient can mark
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await saveEventDraft(harness);
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
   await harness.setPrincipal(LOCAL_PROFILES[0]);
   await harness.repository.reviewSubmission(saved.id, {
     decision: 'changes_requested',
@@ -941,13 +941,13 @@ test('review replies create owner notifications that only the recipient can mark
   assert.equal(marked.read_at, '2026-07-28T12:00:00.000Z');
 });
 
-test('submitDraft uses the current editor snapshot even when its saved draft revision is stale', async () => {
+test('submitDraft keeps the newer saved content and rejects a stale revision', async () => {
   const harness = await createLocalWorkflowHarness({ principal: LOCAL_PROFILES[1] });
   await harness.seedDefaults();
   const saved = await harness.repository.saveDraft({
     ownerId: 'clerk-1',
     templateId: '07',
-    title: '云端旧稿',
+    title: '旧版草稿',
     content: {
       schemaVersion: 2,
       templateCode: '07',
@@ -955,8 +955,12 @@ test('submitDraft uses the current editor snapshot even when its saved draft rev
     },
   });
 
-  const submitted = await harness.repository.submitDraft(saved.id, 'clerk-1', {
-    title: '当前本机稿',
+  const latest = await harness.repository.saveDraft({
+    id: saved.id,
+    ownerId: 'clerk-1',
+    templateId: '07',
+    revision: saved.revision,
+    title: '当前已保存草稿',
     archiveCode: 'EV-07',
     content: {
       schemaVersion: 2,
@@ -968,8 +972,14 @@ test('submitDraft uses the current editor snapshot even when its saved draft rev
     },
   });
 
+  await assert.rejects(
+    harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision),
+    { code: 'draft_conflict' },
+  );
+  const submitted = await harness.repository.submitDraft(saved.id, 'clerk-1', latest.revision);
   assert.equal(submitted.status, 'submitted');
-  assert.equal(submitted.title, '当前本机稿');
+  assert.equal(submitted.revision, latest.revision + 1);
+  assert.equal(submitted.title, '当前已保存草稿');
   assert.equal(submitted.draft_content.archiveCode, 'EV-07');
   assert.equal(submitted.draft_content.values['custom:item:note:content'], '当前自定义内容记录');
 });
@@ -1113,7 +1123,7 @@ test('clerk attachments lock after submission while an administrator may inspect
     role: 'event-cover',
     altText: '待审事件封面',
   });
-  await harness.repository.submitDraft(saved.id, 'clerk-1');
+  await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision);
 
   await assert.rejects(
     harness.repository.uploadAttachment(saved.id, 'clerk-1', {
@@ -1970,7 +1980,7 @@ test('submitting an amendment rejects a document from another archive', async ()
   });
 
   await assert.rejects(
-    harness.repository.submitDraft(saved.id, 'clerk-1'),
+    harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision),
     hasCode('invalid_target'),
   );
 });
@@ -1990,7 +2000,7 @@ test('submitting an amendment rejects a base version from another document', asy
   });
 
   await assert.rejects(
-    harness.repository.submitDraft(saved.id, 'clerk-1'),
+    harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision),
     hasCode('invalid_target'),
   );
 });
@@ -2010,7 +2020,7 @@ test('submitting a targeted amendment requires an immutable base version', async
   });
 
   await assert.rejects(
-    harness.repository.submitDraft(saved.id, 'clerk-1'),
+    harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision),
     hasCode('invalid_target'),
   );
 });
@@ -2031,7 +2041,7 @@ test('any archive record can submit an amendment without a document target', asy
     });
 
     assert.equal(
-      (await harness.repository.submitDraft(saved.id, 'clerk-1')).status,
+      (await harness.repository.submitDraft(saved.id, 'clerk-1', saved.revision)).status,
       'submitted',
     );
   }

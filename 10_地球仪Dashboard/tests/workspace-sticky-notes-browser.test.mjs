@@ -228,11 +228,11 @@ test('workspace notes are paper strips that support the full admin and clerk des
   await page.waitForSelector('.archive-admin-window');
   const archiveOpening = await page.$eval('.archive-admin-window', (archive) => ({
     animation: getComputedStyle(archive).animationName,
-    opening: archive.classList.contains('is-opening'),
+    opening: archive.classList.contains('is-palis-opening'),
   }));
   assert.equal(archiveOpening.opening, true);
   assert.notEqual(archiveOpening.animation, 'workspace-note-tear-off');
-  await page.waitForFunction(() => !document.querySelector('.archive-admin-window')?.classList.contains('is-opening'));
+  await page.waitForFunction(() => !document.querySelector('.archive-admin-window.is-palis-opening'));
   const layering = await page.evaluate((selector) => {
     const archive = document.querySelector('.archive-admin-window');
     const start = document.querySelector('#clerk-desktop-start');
@@ -396,12 +396,12 @@ test('narrow screens preserve draggable, touch-sized notes and reduced-motion cl
       desktopRight: desktop.right,
       dragHeight: note.querySelector('[data-workspace-note-drag-handle]').getBoundingClientRect().height,
       right: rect.right,
-      taskbarTop: taskbar.top,
+      visibleBottom: taskbar.height ? Math.min(desktop.bottom, taskbar.top) : desktop.bottom,
       touchControls: controls,
     };
   });
   assert.ok(narrowLayout.right <= narrowLayout.desktopRight + 1);
-  assert.ok(narrowLayout.bottom <= narrowLayout.taskbarTop + 1);
+  assert.ok(narrowLayout.bottom <= narrowLayout.visibleBottom + 1);
   assert.ok(narrowLayout.addHeight >= 44, JSON.stringify(narrowLayout));
   assert.ok(narrowLayout.dragHeight >= 44);
   assert.ok(narrowLayout.touchControls.every(({ height, width }) => height >= 44 && width >= 44));

@@ -337,7 +337,7 @@ const seedLocalVerificationData = async (page) => page.evaluate(async (fixtures)
       title,
       content: content || documentFor(fixture, template, { title }),
     });
-    await repository.submitDraft(draft.id);
+    await repository.submitDraft(draft.id, draft.owner_id, draft.revision);
     await repository.reviewSubmission(draft.id, {
       decision: 'approved',
       message: `本地验收通过：${title}`,

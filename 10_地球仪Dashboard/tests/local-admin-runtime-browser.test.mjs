@@ -10,6 +10,34 @@ import { startPalisTestServer } from './helpers/palis-test-server.mjs';
 
 const shellCaptureDirectory = resolve(process.cwd(), 'tmp', 'ui-check', 'win95-shell');
 
+test('a workspace entry requested during the previous handoff still opens', { timeout: 40_000 }, async () => {
+  const previousLocalAdmin = process.env.VITE_PALIS_LOCAL_ADMIN;
+  process.env.VITE_PALIS_LOCAL_ADMIN = '1';
+  const server = await startPalisTestServer();
+  const browser = await puppeteer.launch({ executablePath: resolveBrowserExecutable(), headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(server.url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.body.dataset.operatorRole === 'admin');
+    await page.click('#clerk-workspace-entry');
+    await page.waitForSelector('#clerk-desktop.is-open:not([hidden])');
+    const closedDuringHandoff = await page.evaluate(() => {
+      if (document.querySelector('#clerk-workspace-loader').hidden) return false;
+      window.dispatchEvent(new CustomEvent('palis:workspace-exit-request'));
+      const closed = !document.body.classList.contains('clerk-desktop-open');
+      document.querySelector('#clerk-workspace-entry').click();
+      return closed;
+    });
+    assert.equal(closedDuringHandoff, true);
+    await page.waitForSelector('#clerk-desktop.is-open:not([hidden])', { timeout: 12_000 });
+  } finally {
+    await browser.close();
+    await server.close();
+    if (previousLocalAdmin === undefined) delete process.env.VITE_PALIS_LOCAL_ADMIN;
+    else process.env.VITE_PALIS_LOCAL_ADMIN = previousLocalAdmin;
+  }
+});
+
 test('local administrator opens the workspace after the authored boot without contacting cloud authentication', { timeout: 120_000 }, async () => {
   process.env.VITE_PALIS_LOCAL_ADMIN = '1';
   const server = await startPalisTestServer();
@@ -376,7 +404,7 @@ test('local administrator opens the workspace after the authored boot without co
         title: content.title,
         content,
       });
-      await repository.submitDraft(base.id, clerk.id);
+      await repository.submitDraft(base.id, clerk.id, base.revision);
       activePrincipal = principal;
       await repository.reviewSubmission(base.id, {
         decision: 'approved',
@@ -403,7 +431,7 @@ test('local administrator opens the workspace after the authored boot without co
           targetDocumentId: base.id,
         },
       });
-      await repository.submitDraft(amendment.id, clerk.id);
+      await repository.submitDraft(amendment.id, clerk.id, amendment.revision);
       activePrincipal = principal;
       const returned = await repository.reviewSubmission(amendment.id, {
         decision: 'changes_requested',

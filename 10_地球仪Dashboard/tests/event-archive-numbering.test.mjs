@@ -40,7 +40,7 @@ test('event publication ignores a stale counter and continues after the retained
       indexData: { title: '1964.12.10/ AU-W1 样本采集任务' },
     },
   });
-  await harness.repository.submitDraft(draft.id, 'local-admin');
+  await harness.repository.submitDraft(draft.id, 'local-admin', draft.revision);
   await harness.repository.reviewSubmission(draft.id, { decision: 'approved', message: 'approved' });
 
   const published = await harness.repository.publishContribution(draft.id, {

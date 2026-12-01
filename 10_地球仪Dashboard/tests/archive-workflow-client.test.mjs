@@ -182,6 +182,46 @@ test('new archive publication leaves the formal identifier empty for the server'
   assert.equal(calls[0].args.p_version, '0.1');
 });
 
+test('submission only sends the revision the editor saved', async () => {
+  const draft = { id: 'draft-1', owner_id: 'clerk-1', title: 'Newest draft', revision: 2, status: 'draft' };
+  let taskUpdates = 0;
+  const client = createArchiveWorkflowClient({
+    rpc: () => assert.fail('Unexpected RPC'),
+    functions: { invoke: () => assert.fail('Unexpected Edge Function') },
+    from(table) {
+      if (table === 'workflow_task_responses') {
+        return { update: () => ({ eq: async () => { taskUpdates += 1; return { data: [], error: null }; } }) };
+      }
+      assert.equal(table, 'archive_contributions');
+      let changes;
+      const checks = [];
+      const updateRow = async () => ({
+        data: checks.every((check) => check(draft)) ? { ...Object.assign(draft, changes) } : null,
+        error: null,
+      });
+      const query = {
+        update(payload) { changes = payload; return query; },
+        eq(field, value) { checks.push((row) => row[field] === value); return query; },
+        in(field, values) { checks.push((row) => values.includes(row[field])); return query; },
+        select() { return query; },
+        single: updateRow,
+        maybeSingle: updateRow,
+      };
+      return query;
+    },
+  });
+
+  await assert.rejects(client.submitDraft('draft-1', 'clerk-1', 1), { code: 'draft_conflict' });
+  assert.deepEqual({ title: draft.title, revision: draft.revision, status: draft.status }, {
+    title: 'Newest draft', revision: 2, status: 'draft',
+  });
+  assert.equal(taskUpdates, 0);
+  const submission = await client.submitDraft('draft-1', 'clerk-1', 2);
+  assert.equal(submission.status, 'submitted');
+  assert.equal(submission.revision, 3);
+  assert.equal(submission.title, 'Newest draft');
+});
+
 test('administrator archive client queries every visibility state and deletes a selected archive', async () => {
   const calls = [];
   const supabase = {

@@ -60,6 +60,7 @@ const CLOUD_SYNC_FAILURE_MESSAGES = Object.freeze({
   'session-expired': '登录状态已失效，请重新登录后再提交。',
   'permission-denied': 'Supabase 拒绝建立云端草稿：当前账号没有写入权限。',
   'cloud-error': '云端暂存失败，内容仍在本机；请重试或联系管理员检查数据库。',
+  conflict: '云端已有更新。本机内容已保留，请重新打开草稿核对版本后再提交。',
 });
 
 const MEDIA_SYNC_FAILURES = new Set([
@@ -298,13 +299,8 @@ export const createArchiveMediaUploadSession = ({
   return { upload };
 };
 
-const failedSync = (result, { allowConflict = false } = {}) =>
-  !result
-  || (!allowConflict && Boolean(result.conflict))
-  || (
-    String(result.status ?? '').trim() !== 'conflict'
-    && MEDIA_SYNC_FAILURES.has(String(result.status ?? '').trim())
-  );
+const failedSync = (result) =>
+  !result || Boolean(result.conflict) || MEDIA_SYNC_FAILURES.has(result.status);
 
 export async function submitDraftWithArchiveMedia({
   syncDraft,
@@ -313,10 +309,9 @@ export async function submitDraftWithArchiveMedia({
   persistMedia,
   uploadAttachments = async () => {},
   submitDraft,
-  allowConflict = false,
 } = {}) {
   const initialSync = await syncDraft();
-  if (failedSync(initialSync, { allowConflict })) {
+  if (failedSync(initialSync)) {
     return { ok: false, stage: 'initial-sync', syncResult: initialSync };
   }
   const draftId = mediaText(getDraftId?.() || initialSync?.cloud?.id, 160);
@@ -327,10 +322,10 @@ export async function submitDraftWithArchiveMedia({
   persistMedia(media);
   await uploadAttachments(draftId);
   const mediaSync = await syncDraft();
-  if (failedSync(mediaSync, { allowConflict })) {
+  if (failedSync(mediaSync)) {
     return { ok: false, stage: 'media-sync', syncResult: mediaSync };
   }
-  const submission = await submitDraft(draftId);
+  const submission = await submitDraft(draftId, mediaSync.revision);
   return { ok: true, submission };
 }
 
@@ -1549,6 +1544,7 @@ export function initializeArchiveWorkspace({
     };
     const setSubmissionState = (state) => {
       form.dataset.editorSubmissionState = state;
+      editorScroll.inert = state === 'saving';
       const locked = state !== 'editing';
       submitButton.disabled = locked;
       saveButton.disabled = locked;
@@ -2283,7 +2279,7 @@ export function initializeArchiveWorkspace({
         }
         const result = await autosave.flushRemote();
         if (result?.conflict || result?.status === 'conflict') {
-          message.textContent = '云端已有不同草稿；本机内容未丢失，提交审核仍会使用当前内容。';
+          message.textContent = CLOUD_SYNC_FAILURE_MESSAGES.conflict;
           return;
         }
         if (['network-error', 'session-expired', 'permission-denied', 'cloud-error'].includes(result?.status)) {
@@ -2388,13 +2384,11 @@ export function initializeArchiveWorkspace({
             }),
             persistMedia: (media) => persistEditorMedia(media, { clearPending: true }),
             uploadAttachments: uploadGenericAttachments,
-            submitDraft: (draftId) =>
-              client.submitDraft(draftId, context.profile.id, collectDraft()),
-            allowConflict: true,
+            submitDraft: (draftId, revision) => client.submitDraft(draftId, context.profile.id, revision),
           });
         } else {
           const initialSync = await syncDraft();
-          if (failedSync(initialSync, { allowConflict: true })) {
+          if (failedSync(initialSync)) {
             submissionResult = {
               ok: false,
               stage: 'initial-sync',
@@ -2409,7 +2403,7 @@ export function initializeArchiveWorkspace({
           } else {
             const draftId = submissionDraftId || editorDraft.id || initialSync?.cloud?.id;
             await uploadGenericAttachments(draftId);
-            const submission = await client.submitDraft(draftId, context.profile.id, collectDraft());
+            const submission = await client.submitDraft(draftId, context.profile.id, initialSync.revision);
             submissionResult = { ok: true, submission };
           }
         }
@@ -2436,7 +2430,7 @@ export function initializeArchiveWorkspace({
         void refreshMailboxAlert();
       } catch (error) {
         message.textContent = submissionFailureMessage(error);
-        setAutosaveState('offline-saved');
+        setAutosaveState(error?.code === 'draft_conflict' ? 'conflict' : 'offline-saved');
         setSubmissionState('editing');
       }
     });

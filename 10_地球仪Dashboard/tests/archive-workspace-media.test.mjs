@@ -216,7 +216,7 @@ test('submission saves text before media, saves durable media again, then submit
     syncDraft: async () => {
       syncCount += 1;
       events.push(`sync:${syncCount}:${durableMedia.length}`);
-      return { id: 'draft-1', status: 'draft' };
+      return { id: 'draft-1', status: 'draft', revision: syncCount };
     },
     getDraftId: () => 'draft-1',
     uploadMedia: async (draftId) => {
@@ -238,8 +238,8 @@ test('submission saves text before media, saves durable media again, then submit
     uploadAttachments: async (draftId) => {
       events.push(`attachments:${draftId}`);
     },
-    submitDraft: async (draftId) => {
-      events.push(`submit:${draftId}`);
+    submitDraft: async (draftId, revision) => {
+      events.push(`submit:${draftId}:${revision}`);
       return { id: draftId, status: 'submitted' };
     },
   });
@@ -251,7 +251,7 @@ test('submission saves text before media, saves durable media again, then submit
     'persist:attachment-1',
     'attachments:draft-1',
     'sync:2:1',
-    'submit:draft-1',
+    'submit:draft-1:2',
   ]);
 });
 
@@ -368,29 +368,26 @@ test('submission stops before media or submit when either cloud save fails', asy
   assert.equal(submitCalls, 0);
 });
 
-test('submission continues from a cloud draft conflict when a cloud draft id is available', async () => {
-  const submitted = [];
+test('a known cloud draft ID does not let a conflicted submission upload files or submit', async () => {
+  const cloud = { id: 'cloud-draft-1', revision: 2 };
   const result = await submitDraftWithArchiveMedia({
     syncDraft: async () => ({
       status: 'conflict',
       conflict: true,
-      cloud: { id: 'cloud-draft-1' },
+      cloud,
     }),
     getDraftId: () => null,
-    uploadMedia: async (draftId) => {
-      assert.equal(draftId, 'cloud-draft-1');
-      return [];
-    },
-    persistMedia: () => {},
-    submitDraft: async (draftId) => {
-      submitted.push(draftId);
-      return { id: draftId, status: 'submitted' };
-    },
-    allowConflict: true,
+    uploadMedia: async () => assert.fail('Conflicted drafts must not upload media'),
+    persistMedia: () => assert.fail('Conflicted drafts must not write media'),
+    uploadAttachments: async () => assert.fail('Conflicted drafts must not upload attachments'),
+    submitDraft: async () => assert.fail('Conflicted drafts must not submit'),
   });
 
-  assert.equal(result.ok, true);
-  assert.deepEqual(submitted, ['cloud-draft-1']);
+  assert.deepEqual(result, {
+    ok: false,
+    stage: 'initial-sync',
+    syncResult: { status: 'conflict', conflict: true, cloud },
+  });
 });
 
 test('review media loader hydrates the latest selection and ignores late stale requests', async () => {

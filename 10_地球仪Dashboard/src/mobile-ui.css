@@ -7133,44 +7133,52 @@
 
   /* Workspace notes may inform the user, but must never cover the desktop.
      The note itself becomes a short tray card and its actions remain usable. */
+  #clerk-desktop { --phone-note-height: 108px; }
+
   #clerk-desktop #workspace-note-region {
     position: absolute !important;
     top: auto !important;
     right: 8px !important;
     bottom: calc(var(--phone-dock-height) + 6px) !important;
     left: 8px !important;
-    height: 88px !important;
-    min-height: 88px !important;
-    max-height: 88px !important;
+    height: var(--phone-note-height) !important;
+    min-height: var(--phone-note-height) !important;
+    max-height: var(--phone-note-height) !important;
     overflow: hidden !important;
   }
 
   #clerk-desktop #workspace-note-region .workspace-sticky-note {
     position: absolute !important;
     inset: 0 !important;
-    height: 88px !important;
+    height: var(--phone-note-height) !important;
     min-height: 0 !important;
-    max-height: 88px !important;
+    max-height: var(--phone-note-height) !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
     padding: 6px 8px !important;
   }
 
   #clerk-desktop #workspace-note-region .workspace-sticky-note-title { font-size: 12px !important; }
   #clerk-desktop #workspace-note-region .workspace-sticky-note-body {
-    max-width: calc(100% - 108px) !important;
+    max-width: 100% !important;
     font-size: 9px !important;
     line-height: 1.22 !important;
     -webkit-line-clamp: 2 !important;
   }
 
+  #clerk-desktop #workspace-note-region .workspace-sticky-note-actions {
+    position: static !important;
+    min-height: 44px !important;
+  }
+
   #clerk-desktop #workspace-note-region .workspace-sticky-note-actions button {
-    min-width: 40px !important;
-    min-height: 26px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
     font-size: 9px !important;
   }
 
   #clerk-desktop:has(#workspace-note-region .workspace-sticky-note)
     .clerk-desktop__icons[data-archive-category-rail] {
-    inset: calc(var(--phone-home-head) + 8px) 8px calc(var(--phone-dock-height) + 98px) !important;
+    inset: calc(var(--phone-home-head) + 8px) 8px calc(var(--phone-dock-height) + var(--phone-note-height) + 10px) !important;
   }
 
   /* Category chooser: a full-screen, single-column list.  Drafts are compact

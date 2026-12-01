@@ -415,7 +415,9 @@ export const createLocalWorkflowEngine = ({
           throw workflowError('invalid_revision', 'A positive draft revision is required');
         }
       }
-      const content = draft.content ?? draft.draft_content;
+      const document = draft.content ?? draft.draft_content;
+      const archiveCode = String(draft.archiveCode ?? document?.archiveCode ?? '').trim();
+      const content = archiveCode ? { ...document, archiveCode } : document;
       assertDraftDocument(content);
       const workflowTaskId = String(content.workflowTaskId ?? '').trim();
       if (workflowTaskId) {
@@ -488,8 +490,11 @@ export const createLocalWorkflowEngine = ({
     });
   };
 
-  const submitDraft = async (draftId, ownerId, submissionDraft = null) => {
+  const submitDraft = async (draftId, ownerId, expectedRevision) => {
     const principal = requirePrincipal(getPrincipal);
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw workflowError('invalid_revision', '请先保存草稿，再提交审核。');
+    }
     return transactState((currentState) => {
       const nextState = clone(currentState);
       if (!['admin', 'clerk'].includes(principal.role)) {
@@ -506,20 +511,13 @@ export const createLocalWorkflowEngine = ({
       if (!['draft', 'changes_requested'].includes(contribution.status)) {
         throw workflowError('invalid_status', 'Only a draft or change request can be submitted');
       }
-      const submissionContent = submissionDraft?.content ?? submissionDraft?.draft_content ?? null;
-      if (submissionContent) {
-        if (submissionContent.schemaVersion !== 2) {
-          throw workflowError('invalid_document', 'Archive documents must use schema version 2');
-        }
-        contribution.title = String(submissionDraft.title ?? '').trim() || '未命名档案';
-        contribution.draft_content = clone({
-          ...submissionContent,
-          archiveCode: String(submissionDraft.archiveCode ?? submissionDraft.archive_code ?? '').trim(),
-        });
+      if (contribution.revision !== expectedRevision) {
+        throw workflowError('draft_conflict', '草稿的版本已变化。请核对保存的版本后再提交。');
       }
       validateDocumentTarget(nextState, contribution);
       const submittedAt = now();
       contribution.status = 'submitted';
+      contribution.revision += 1;
       contribution.submitter_id = principal.id;
       contribution.submitter_name = principal.display_name;
       contribution.system_version = '0.1';

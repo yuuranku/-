@@ -284,30 +284,26 @@ export const createSupabaseArchiveWorkflowRepository = (supabase) => {
     return linkTaskResponse(data);
   };
 
-  const submitDraft = async (draftId, ownerId, submissionDraft = null) => {
-    const submissionContent = submissionDraft?.content ?? submissionDraft?.draft_content ?? null;
-    if (submissionContent && submissionContent.schemaVersion !== 2) {
-      throw new ArchiveWorkflowError('Archive documents must use schema version 2', { code: 'invalid_document' });
+  const submitDraft = async (draftId, ownerId, expectedRevision) => {
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw new ArchiveWorkflowError('请先保存草稿，再提交审核。', { code: 'invalid_revision' });
     }
-    const submissionPatch = submissionContent
-      ? {
-          title: String(submissionDraft.title ?? '').trim() || '未命名档案',
-          draft_content: {
-            ...submissionContent,
-            archiveCode: String(submissionDraft.archiveCode ?? submissionDraft.archive_code ?? '').trim(),
-          },
-        }
-      : {};
     const contribution = await unwrap(
       supabase.from('archive_contributions').update({
-        ...submissionPatch,
         status: 'submitted',
         submitted_at: new Date().toISOString(),
+        revision: expectedRevision + 1,
       })
       .eq('id', requireId(draftId, 'draftId')).eq('owner_id', requireId(ownerId, 'ownerId'))
-      .in('status', ['draft', 'changes_requested']).select('*').single(),
+      .eq('revision', expectedRevision)
+      .in('status', ['draft', 'changes_requested']).select('*').maybeSingle(),
       'Unable to submit draft',
     );
+    if (!contribution) {
+      throw new ArchiveWorkflowError('云端草稿的版本或状态已变化。请核对云端草稿后再提交。', {
+        code: 'draft_conflict',
+      });
+    }
     await unwrap(
       supabase.from('workflow_task_responses').update({ status: 'submitted' }).eq('contribution_id', contribution.id),
       'Unable to update task response',

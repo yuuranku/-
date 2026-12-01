@@ -249,7 +249,7 @@ test(
     await clickControl(page, '[data-new-independent-template="03"]');
     await page.waitForSelector('.archive-editor-window:not([hidden])');
     await page.waitForFunction(
-      () => !document.querySelector('.archive-editor-window')?.classList.contains('is-opening'),
+      () => !document.querySelector('.archive-editor-window.is-palis-opening'),
     );
 
     const before = await page.$eval('.archive-editor-window', (editor) => {
@@ -480,7 +480,7 @@ const seedClerkAndReference = (page) => page.evaluate(async () => {
     title: referenceContent.title,
     content: referenceContent,
   });
-  await repository.submitDraft(draft.id, admin.id);
+  await repository.submitDraft(draft.id, admin.id, draft.revision);
   await repository.reviewSubmission(draft.id, {
     decision: 'approved',
     message: '建立浏览器验收参照档案。',
@@ -515,7 +515,7 @@ const seedClerkAndReference = (page) => page.evaluate(async () => {
     title: newerReferenceContent.title,
     content: newerReferenceContent,
   });
-  await repository.submitDraft(newerDraft.id, admin.id);
+  await repository.submitDraft(newerDraft.id, admin.id, newerDraft.revision);
   await repository.reviewSubmission(newerDraft.id, {
     decision: 'approved',
     message: 'Publish the newer independent source document.',
@@ -1123,7 +1123,7 @@ test(
     await clickControl(page, '[data-new-independent-template="03"]');
     await page.waitForSelector('.archive-editor-window:not([hidden])');
     await page.waitForFunction(
-      () => !document.querySelector('.archive-editor-window')?.classList.contains('is-opening'),
+      () => !document.querySelector('.archive-editor-window.is-palis-opening'),
     );
 
     const shape = await page.evaluate(() => {

@@ -65,7 +65,7 @@ test('a submitted commission remains counted after administrator review', async 
     ownerId: 'clerk-1', templateId: '07', title: 'Historical submission', kind: 'new',
     content: { schemaVersion: 2, templateCode: '07', values: {}, workflowTaskId: task.id },
   });
-  await harness.repository.submitDraft(draft.id, 'clerk-1');
+  await harness.repository.submitDraft(draft.id, 'clerk-1', draft.revision);
 
   const state = await harness.inspectState();
   state.workflowTaskResponses.find((entry) => entry.contribution_id === draft.id).status = 'drafting';
@@ -108,7 +108,7 @@ test('several participants in one commission publish independent records into on
     ownerId: 'clerk-1', templateId: '07', title: 'First observation', kind: 'new',
     content: { schemaVersion: 2, templateCode: '07', values: {}, workflowTaskId: task.id },
   });
-  await harness.repository.submitDraft(first.id, 'clerk-1');
+  await harness.repository.submitDraft(first.id, 'clerk-1', first.revision);
 
   // The second clerk can start before the first record is formally published.
   // Publication must still attach this draft to the one commission dossier.
@@ -118,7 +118,7 @@ test('several participants in one commission publish independent records into on
     ownerId: 'clerk-2', templateId: '07', title: 'Second observation', kind: 'new',
     content: { schemaVersion: 2, templateCode: '07', values: {}, workflowTaskId: task.id },
   });
-  await harness.repository.submitDraft(second.id, 'clerk-2');
+  await harness.repository.submitDraft(second.id, 'clerk-2', second.revision);
 
   await harness.setPrincipal(LOCAL_PROFILES[0]);
   await harness.repository.reviewSubmission(first.id, { decision: 'approved', message: 'Approved' });
@@ -246,7 +246,7 @@ test('mainline work enters the dossier from the correction program without becom
       mainline: { versionCode: '0.1', part: 1, stage: 1, slotId: 'slot-weather', kind: 'personnel' },
     },
   });
-  await harness.repository.submitDraft(draft.id, 'clerk-1');
+  await harness.repository.submitDraft(draft.id, 'clerk-1', draft.revision);
 
   const dossier = await harness.repository.listClerkDossierEntries('clerk-1');
   const responses = await harness.repository.listWorkflowTaskResponses(task.id);

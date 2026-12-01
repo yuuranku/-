@@ -39,7 +39,7 @@ const saveAndSubmit = async (harness) => {
   await harness.setPrincipal(structuredClone(fixture.clerk));
   const saved = await harness.repository.saveDraft(structuredClone(fixture.draft));
   assertArchiveWorkflowResult('saveDraft', saved);
-  const submitted = await harness.repository.submitDraft(saved.id, fixture.clerk.id);
+  const submitted = await harness.repository.submitDraft(saved.id, fixture.clerk.id, saved.revision);
   assertArchiveWorkflowResult('submitDraft', submitted);
   return { saved, submitted };
 };

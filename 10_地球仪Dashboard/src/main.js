@@ -1404,6 +1404,7 @@ function initializeMascotAssistant({ client: workspaceNoteClient = null, initial
   }
 
   async function requestDesktopOpen() {
+    if (workspaceLoaderPromise) await workspaceLoaderPromise;
     if (document.body.classList.contains('clerk-desktop-open')) return;
     if (!['clerk', 'admin'].includes(document.body.dataset.operatorRole)) {
       setDesktopOpen(true);
