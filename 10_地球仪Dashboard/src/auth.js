@@ -266,7 +266,8 @@ function createAccessMarkTrail({ mark, rect, compactViewport }) {
 async function playAccessMarkTransition({ gate, boot, login, granted, reducedMotion, reveal }) {
   const mark = document.querySelector('#access-boot-mark');
   const panel = mark?.closest('.access-boot-mark');
-  if (!gate || !boot || !mark || !panel) {
+  const shell = mark?.closest('.access-shell');
+  if (!gate || !boot || !mark || !panel || !shell) {
     reveal();
     return;
   }
@@ -291,9 +292,11 @@ async function playAccessMarkTransition({ gate, boot, login, granted, reducedMot
   await nextFrame();
 
   const rect = mark.getBoundingClientRect();
+  const nextSibling = mark.nextSibling;
+  // The moving crest uses viewport coordinates. The boot composition keeps
+  // its filter and remains in place underneath it.
+  shell.append(mark);
 
-  boot.classList.add('is-access-handoff-frame');
-  panel.classList.add('is-access-handoff-panel');
   mark.classList.add('is-access-handoff');
   Object.assign(mark.style, {
     position: 'fixed',
@@ -372,8 +375,7 @@ async function playAccessMarkTransition({ gate, boot, login, granted, reducedMot
     crest?.setRenderScale?.(1);
     mark.removeAttribute('style');
     mark.classList.remove('is-access-handoff');
-    panel.classList.remove('is-access-handoff-panel');
-    boot.classList.remove('is-access-handoff-frame');
+    panel.insertBefore(mark, nextSibling);
   }
 }
 
@@ -414,7 +416,8 @@ export function initializeAccessGate({
 
   if (!gate || !experience || !form) return null;
 
-  const accessCrtSurface = initializeAccessCrtSurface({ gate });
+  const accessOpticsActive = initializeAccessCrtSurface({ gate });
+  if (boot) boot.hidden = false;
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
   const supabaseKey = (
@@ -451,8 +454,8 @@ export function initializeAccessGate({
       canvas: bootCrtCanvas,
       steps: BOOT_STEPS,
       reducedMotion,
-      curve: !accessCrtSurface?.active,
-      effects: !accessCrtSurface?.active,
+      curve: !accessOpticsActive,
+      effects: !accessOpticsActive,
       onStep: (index) => commitBootStep(index, { animate: false }),
       onUnavailable: () => {
         crtUnavailable = true;
@@ -466,7 +469,7 @@ export function initializeAccessGate({
     if (bootVisualsReleased) return;
     bootVisualsReleased = true;
     crtTerminal?.dispose();
-    accessCrtSurface?.dispose();
+    bootTerminal?.classList.remove('has-authored-crt');
   }
 
   function playBootLayoutIntro() {
@@ -651,7 +654,7 @@ export function initializeAccessGate({
     gate.hidden = false;
     gate.dataset.phase = 'login';
     boot.hidden = true;
-    releaseBootVisuals();
+    crtTerminal?.setActive(false);
     granted.hidden = true;
     login.hidden = false;
     void emitUiSound('window', { minInterval: 280 });
@@ -681,6 +684,7 @@ export function initializeAccessGate({
   }
 
   async function openLikeTelevision() {
+    crtTerminal?.setActive(true);
     await playAccessMarkTransition({
       gate,
       boot,
@@ -693,6 +697,7 @@ export function initializeAccessGate({
     releaseBootVisuals();
     gsap.set(gate, { clearProps: 'opacity' });
     onTransitionComplete?.();
+    window.dispatchEvent(new Event('palis:experience-visible'));
     experience.focus?.({ preventScroll: true });
   }
 

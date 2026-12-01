@@ -204,7 +204,7 @@ function mountFigmaMicrographic014(host) {
   sourceSvg.classList.add('polar-figma-014__source-svg');
   host.replaceChildren(document.importNode(sourceSvg, true));
 }
-const uiSoundManager = initializeUiSounds();
+initializeUiSounds();
 initializePalisMusicPlayer();
 const palisRuntime = await initializePalisRuntime({ reducedMotion });
 const archiveWorkflowClient = palisRuntime.repository;
@@ -2740,6 +2740,7 @@ mountFigmaMicrographic011(capsuleFigma011);
 const bootChannel = document.querySelector('#boot-channel');
 const bootStatus = document.querySelector('#boot-status');
 const bootProgress = document.querySelector('.boot-line i span');
+const capsuleAccessGate = document.querySelector('#access-gate');
 const scrollCueLabel = document.querySelector('#scroll-cue-label');
 const versionNotice = document.querySelector('#version-notice');
 const versionNoticeTask = document.querySelector('#archive-task-list');
@@ -2748,6 +2749,7 @@ let scrollProgress = 0;
 let targetProgress = 0;
 let currentChapter = -1;
 let capsuleBootComplete = false;
+let capsuleBootStarted = false;
 let capsuleBootAccessMode = document.body.dataset.accessMode || '';
 let lastFrame = performance.now();
 let pointerDown = false;
@@ -2769,7 +2771,6 @@ let introLoaderDotTimeline = null;
 let introCompletionSoundCleanups = [];
 let capsuleBootRun = 0;
 let capsuleBootTimer = 0;
-let capsuleBootAudioReadyHandler = null;
 let capsuleCopyTimeline = null;
 let versionNoticeTaskButton = null;
 let versionNoticeClosed = false;
@@ -2781,8 +2782,8 @@ const chapterTargets = [0, 1 / 3, 2 / 3, 1];
 buildArchiveOrbit();
 buildOverviewSync();
 void syncPublishedArchiveDirectory();
-if (capsuleBootAccessMode) armCapsuleBootSequenceWhenAudioReady();
-else prepareCapsuleBootSequence();
+prepareCapsuleBootSequence();
+startCapsuleBootWhenVisible();
 updateClock();
 setInterval(updateClock, 30_000);
 onScroll();
@@ -3074,46 +3075,23 @@ function applyCapsuleAccessState() {
 
 window.addEventListener('palis:access-mode-change', (event) => {
   if (event.detail?.mode === 'locked') {
-    clearCapsuleBootAudioWait();
     capsuleBootAccessMode = '';
+    capsuleBootStarted = false;
     capsuleBootRun += 1;
     prepareCapsuleBootSequence();
     return;
   }
 
-  const nextAccessMode = event.detail?.mode || document.body.dataset.accessMode || '';
-  if (capsuleBootAccessMode) {
-    capsuleBootAccessMode = nextAccessMode;
-    if (capsuleBootComplete) applyCapsuleAccessState();
-    return;
-  }
-  capsuleBootAccessMode = nextAccessMode;
-  armCapsuleBootSequenceWhenAudioReady();
+  capsuleBootAccessMode = event.detail?.mode || document.body.dataset.accessMode || '';
+  if (capsuleBootComplete) applyCapsuleAccessState();
+  startCapsuleBootWhenVisible();
 });
+window.addEventListener('palis:experience-visible', startCapsuleBootWhenVisible);
 
-function clearCapsuleBootAudioWait() {
-  if (!capsuleBootAudioReadyHandler) return;
-  window.removeEventListener('palis:ui-audio-ready', capsuleBootAudioReadyHandler);
-  capsuleBootAudioReadyHandler = null;
-}
-
-function armCapsuleBootSequenceWhenAudioReady() {
-  clearCapsuleBootAudioWait();
-  if (!uiSoundManager.enabled || uiSoundManager.unlocked) {
-    armCapsuleBootSequence();
-    return;
-  }
-
-  prepareCapsuleBootSequence();
-  capsuleBootAudioReadyHandler = () => {
-    if (!capsuleBootAccessMode) return;
-    clearCapsuleBootAudioWait();
-    armCapsuleBootSequence();
-  };
-  window.addEventListener('palis:ui-audio-ready', capsuleBootAudioReadyHandler);
-  void uiSoundManager.unlock().then((unlocked) => {
-    if (unlocked) capsuleBootAudioReadyHandler?.();
-  });
+function startCapsuleBootWhenVisible() {
+  if (capsuleBootStarted || !capsuleBootAccessMode || !capsuleAccessGate.hidden) return;
+  capsuleBootStarted = true;
+  armCapsuleBootSequence();
 }
 
 function prepareCapsuleBootSequence() {
@@ -3139,7 +3117,6 @@ function prepareCapsuleBootSequence() {
 
 function armCapsuleBootSequence() {
   const runId = ++capsuleBootRun;
-  prepareCapsuleBootSequence();
   const commitWelcome = () => {
     if (runId !== capsuleBootRun) return;
     applyCapsuleAccessState();
@@ -3168,9 +3145,9 @@ function armCapsuleBootSequence() {
       emitLoadingCue('motif-draw-1', 0);
       capsuleCopy.classList.add('is-booting');
       playCapsuleCopyEntrance({ titleOnly: true });
+      capsuleBootTimer = window.setTimeout(complete, 2020);
     }
   });
-  capsuleBootTimer = window.setTimeout(complete, 2020);
 }
 
 function updateCapsuleParallax(event) {

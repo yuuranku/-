@@ -161,19 +161,6 @@ body.access-locked #archive-desktop {
 .access-login[hidden],
 .access-granted[hidden] { display: none !important; }
 
-.access-boot.is-access-handoff-frame,
-.access-boot-mark.is-access-handoff-panel {
-  overflow: visible;
-}
-
-.access-boot-mark.is-access-handoff-panel {
-  perspective: none;
-}
-
-.access-boot-mark.is-access-handoff-panel::before {
-  display: none;
-}
-
 .access-boot-mark {
   position: relative;
   display: grid;

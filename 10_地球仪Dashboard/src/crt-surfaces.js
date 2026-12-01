@@ -218,7 +218,7 @@ function mountDefinitions() {
 }
 
 export function initializeAccessCrtSurface({ gate } = {}) {
-  if (!gate) return null;
+  if (!gate) return false;
 
   let opticsActive = false;
   try {
@@ -232,11 +232,5 @@ export function initializeAccessCrtSurface({ gate } = {}) {
 
   gate.classList.add('has-access-crt-frame');
 
-  return {
-    active: true,
-    opticsActive,
-    dispose() {
-      gate.classList.remove('has-access-crt-frame');
-    },
-  };
+  return opticsActive;
 }

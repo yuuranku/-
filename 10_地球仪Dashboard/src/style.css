@@ -577,7 +577,7 @@ body[data-chapter='1'] .space-noise {
 .boot-line i span {
   position: absolute;
   inset: 0;
-  background: var(--win-blue);
+  background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 1.8s steps(18, end);

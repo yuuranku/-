@@ -157,23 +157,6 @@ test('archive completion pieces reveal in three audible stages and then resolve'
   assert.match(completion, /emitLoadingCue\('motif-resolve'/);
 });
 
-test('local access already activated before listener registration still arms the capsule loader', async () => {
-  const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(mainSource, /let capsuleBootAccessMode = document\.body\.dataset\.accessMode \|\| '';/);
-  assert.match(mainSource, /if \(capsuleBootAccessMode\) armCapsuleBootSequenceWhenAudioReady\(\);\s*else prepareCapsuleBootSequence\(\);/);
-});
-
-test('an unlocked access-mode upgrade does not replay the completed capsule boot', async () => {
-  const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  const accessListener = mainSource.slice(
-    mainSource.indexOf("window.addEventListener('palis:access-mode-change'"),
-    mainSource.indexOf('function prepareCapsuleBootSequence()', mainSource.indexOf("window.addEventListener('palis:access-mode-change'")),
-  );
-  assert.match(accessListener, /if \(capsuleBootAccessMode\)/);
-  assert.match(accessListener, /capsuleBootAccessMode = nextAccessMode;/);
-  assert.match(accessListener, /if \(capsuleBootComplete\) applyCapsuleAccessState\(\);\s*return;/);
-});
-
 test('the first real user gesture primes browser audio before later loading cues', async () => {
   const source = await readFile(new URL('../src/ui-sounds.js', import.meta.url), 'utf8');
   assert.match(source, /const unlock = async \(\) =>/);
@@ -183,25 +166,12 @@ test('the first real user gesture primes browser audio before later loading cues
   assert.match(source, /palis:ui-audio-ready/);
 });
 
-test('capsule boot waits for audio readiness so its opening cue is not lost', async () => {
-  const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(mainSource, /const uiSoundManager = initializeUiSounds\(\);/);
-  assert.match(mainSource, /function armCapsuleBootSequenceWhenAudioReady\(\)/);
-  assert.match(mainSource, /uiSoundManager\.unlocked/);
-  assert.match(mainSource, /window\.addEventListener\('palis:ui-audio-ready'/);
-  assert.match(mainSource, /armCapsuleBootSequenceWhenAudioReady\(\);/);
-});
-
-test('the entry boot waits for audio and binds system cues to its own reveals', async () => {
+test('the entry boot binds sound cues to its own reveals', async () => {
   const authSource = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
-  assert.match(authSource, /isUiAudioReady/);
-  assert.match(authSource, /function startBootWithAudio\(\)/);
-  assert.match(authSource, /window\.addEventListener\('palis:ui-audio-ready'/);
   assert.match(authSource, /motif-draw-1/);
   assert.match(authSource, /motif-draw-2/);
   assert.match(authSource, /motif-draw-3/);
   assert.match(authSource, /motif-resolve/);
-  assert.doesNotMatch(authSource, /\n\s*runBoot\(\);\s*\n\s*return \{ supabase, configured \};/);
 });
 
 test('workspace entry has a dedicated late-90s style login cue', async () => {

@@ -35,7 +35,6 @@ test('shared CRT optics stay scoped to the referenced animated compositions', as
   assert.match(terminal, /uniform float uCurve/);
   assert.match(terminal, /uniform float uEffects/);
   assert.match(terminal, /mix\(frameUv, curve\(frameUv\), uCurve\)/);
-  assert.match(auth, /curve:\s*!accessCrtSurface\?\.active/);
-  assert.match(auth, /effects:\s*!accessCrtSurface\?\.active/);
-  assert.match(auth, /accessCrtSurface\?\.dispose\(\)/);
+  assert.match(auth, /curve:\s*!accessOpticsActive/);
+  assert.match(auth, /effects:\s*!accessOpticsActive/);
 });
