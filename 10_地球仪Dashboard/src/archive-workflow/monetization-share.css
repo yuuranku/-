@@ -1,0 +1,186 @@
+.archive-workflow-window.monetization-share-window {
+  width: min(clamp(900px, 48vw, 1200px), calc(100vw - 32px));
+  height: min(clamp(560px, 29vw, 700px), calc(100dvh - 76px));
+  container-type: inline-size;
+}
+
+.monetization-share {
+  --share-paper: #f6f5ee;
+  --share-ink: #192b34;
+  --share-accent: #16585e;
+  --share-rule: #abaea4;
+  display: grid;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 7px;
+  color: var(--share-ink);
+}
+
+.monetization-share__stage {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  overscroll-behavior: contain;
+  border: 2px inset #e5e4da;
+  background: var(--share-paper);
+}
+
+.monetization-share__slide {
+  display: grid;
+  min-height: 100%;
+  box-sizing: border-box;
+  align-content: safe center;
+  gap: clamp(20px, 2.8cqw, 34px);
+  padding: clamp(22px, 4.5cqw, 54px);
+  font: 500 clamp(1rem, 1.7cqw, 1.25rem)/1.65 var(--font-reading);
+}
+
+.monetization-share__slide[hidden] { display: none; }
+
+.monetization-share__cover {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  align-items: center;
+  column-gap: clamp(20px, 5cqw, 60px);
+}
+
+.monetization-share__slide h2 {
+  width: fit-content;
+  margin: 0;
+  font: 750 clamp(1.9rem, 4.5cqw, 3.375rem)/1.17 var(--font-reading);
+}
+
+.monetization-share__cover h2 { font-size: clamp(2.6rem, 6.1cqw, 4.5rem); }
+
+.monetization-share__slide p { margin: 0; }
+.monetization-share__slide .monetization-share__lead { margin-block-start: 12px; max-width: 32em; }
+
+.monetization-share__slide .monetization-share__byline {
+  margin-block-end: 11px;
+  color: var(--share-accent);
+  font: 750 clamp(.875rem, 1.4cqw, 1.0625rem)/1.4 var(--font-ui);
+}
+
+.monetization-share__contents {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--share-rule);
+  background: var(--share-rule);
+}
+
+.monetization-share__contents h3 {
+  margin: 0;
+  padding: 8px 16px;
+  color: #f5f4e9;
+  background: var(--share-accent);
+  font: 700 14px/1.4 var(--font-ui);
+}
+
+.monetization-share__contents button {
+  display: grid;
+  min-height: 48px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 15px;
+  color: var(--share-ink);
+  border: 0;
+  background: #f8f7f1;
+  font: 700 clamp(.9375rem, 1.4cqw, 1.0625rem)/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.monetization-share__contents button:is(:hover, :focus-visible) { background: #e3ece7; }
+.monetization-share__contents button:focus-visible { outline-offset: -3px; }
+
+.monetization-share__glyph {
+  display: block;
+  width: clamp(22px, 2.7cqw, 32px);
+  height: clamp(22px, 2.7cqw, 32px);
+  flex: none;
+  background-color: var(--share-accent);
+  mask: var(--share-glyph) center / contain no-repeat;
+}
+
+.monetization-share__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.75cqw, 21px);
+  margin: 0;
+  padding: 0;
+}
+
+.monetization-share__panel {
+  min-width: 0;
+  padding: clamp(14px, 2.4cqw, 28px);
+  border: 1px solid var(--share-rule);
+  border-block-start: 4px solid var(--share-accent);
+  background: #efeee5;
+}
+
+.monetization-share__platform--xiaohongshu { --share-accent: #9b3540; }
+.monetization-share__platform--bilibili { --share-accent: #1f5c79; }
+
+.monetization-share__panel header,
+.monetization-share__panel dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 10px;
+  font: 750 clamp(1.0625rem, 2cqw, 1.5rem)/1.35 var(--font-ui);
+}
+
+.monetization-share__panel h3 { margin: 0; font: inherit; }
+
+.monetization-share__panel .monetization-share__trait {
+  margin-block-end: 4px;
+  font-weight: 750;
+}
+
+.monetization-share__income dd { margin: 0; }
+
+.monetization-share__income strong {
+  display: block;
+  margin-block-end: 12px;
+  color: var(--share-accent);
+  font: 750 clamp(2.8rem, 6.6cqw, 5rem)/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.monetization-share__pager {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font: 700 .875rem/1.4 var(--font-ui);
+}
+
+.monetization-share__pager output { font-variant-numeric: tabular-nums; }
+
+.monetization-share__pager button {
+  width: min(100%, 120px);
+  min-height: 36px;
+  padding: 4px 6px;
+  color: #182a34;
+  border: 2px outset #f1f1ec;
+  background: #c0c0c0;
+  font: inherit;
+}
+
+.monetization-share__pager button:last-child { justify-self: end; }
+.monetization-share__pager button:active:not(:disabled) { border-style: inset; }
+.monetization-share__pager button:disabled { opacity: .58; }
+
+@container (max-width: 660px) {
+  .monetization-share__cover,
+  .monetization-share__pair { grid-template-columns: minmax(0, 1fr); }
+
+  .monetization-share__slide { align-content: start; }
+}
+
+@media (max-width: 760px) {
+  .archive-workflow-window.monetization-share-window.is-palis-opening { pointer-events: auto; }
+  .monetization-share { padding-block-end: max(7px, env(safe-area-inset-bottom)); }
+  .monetization-share__pager button { min-height: 44px; }
+}

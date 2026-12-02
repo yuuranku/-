@@ -40,6 +40,7 @@ import { applyTextareaTabIndent } from './text-indent.js';
 import { PARAGRAPH_INDENT } from './text-indent.js';
 import { applyInlineMark, extractInlineText, renderInlineText } from './inline-text-format.js';
 import { CLERK_REGISTRATIONS, clerkRegistrationLabel, normalizeClerkRegistration } from './clerk-registration.js';
+import { openMonetizationShare } from './monetization-share.js';
 import { playPalisWindowClose } from '../window-foundation.js';
 
 const AUTOSAVE_LABELS = Object.freeze({
@@ -4160,6 +4161,7 @@ export function initializeArchiveWorkspace({
     if (command === 'users' && canReview(context.role)) void openUserManagementPanel();
     if (command === 'archives' && canReview(context.role)) void openArchiveManagementPanel();
     if (command === 'creator-profile' && canReview(context.role)) openCreatorProfile();
+    if (command === 'monetization-share' && canReview(context.role)) openMonetizationShare(createWindow);
   });
 
   const commitSession = ({ session = null, profile = null, role = null, preview = false } = {}) => {
